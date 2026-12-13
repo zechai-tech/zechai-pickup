@@ -22,7 +22,7 @@ import { CupMarkSvg } from '@/components/ui/CupMarkSvg';
 import { VegBadge } from '@/components/ui/VegBadge';
 import { DEFAULT_MENU_IMAGE } from '@/lib/images';
 import { PICKUP_ETA_SHORT } from '@/lib/outlets';
-import { formatPrice } from '@/lib/utils';
+import { formatPrice, cn } from '@/lib/utils';
 import { getAllowedSwaps, SwappableMenuItem, CartComboItem } from '@/lib/combos';
 import { setClarityOrder } from '@/lib/clarity';
 import { useAppSettingsStore } from '@/lib/app-settings';
@@ -32,6 +32,7 @@ export default function CartPage() {
   const {
     outlet,
     orderType,
+    setOrderType,
     cart,
     customer,
     updateCartQty,
@@ -81,6 +82,8 @@ export default function CartPage() {
   const { showToast } = useToast();
 
   const [kitchenNote, setKitchenNote] = useState(customer.note || '');
+  const [isOrderTypeModalOpen, setIsOrderTypeModalOpen] = useState(false);
+  const [pendingOrderType, setPendingOrderType] = useState<'pickup' | 'dine_in' | null>(null);
   const [isPhoneModalOpen, setIsPhoneModalOpen] = useState(false);
   const [phone, setPhone] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -101,9 +104,9 @@ export default function CartPage() {
     }
   }, [cart.length, submitting, router]);
 
-  // Lock body scroll when phone modal or swap modal is open
+  // Lock body scroll when order type modal, phone modal, or swap modal is open
   useEffect(() => {
-    if (isPhoneModalOpen || Boolean(swapSheetData)) {
+    if (isOrderTypeModalOpen || isPhoneModalOpen || Boolean(swapSheetData)) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -111,7 +114,7 @@ export default function CartPage() {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isPhoneModalOpen, swapSheetData]);
+  }, [isOrderTypeModalOpen, isPhoneModalOpen, swapSheetData]);
 
   const handleOpenSwapSheet = (
     lineId: string,
@@ -771,10 +774,11 @@ export default function CartPage() {
       <div className="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto p-4 bg-[#FDFBEA]/95 backdrop-blur-md border-t border-[#EADFC7]/80 z-30">
         <button
           type="button"
-          disabled={submitting || isPhoneModalOpen || combosBlocked}
+          disabled={submitting || isOrderTypeModalOpen || isPhoneModalOpen || combosBlocked}
           onClick={() => {
-            if (!submitting && !isPhoneModalOpen && !combosBlocked) {
-              setIsPhoneModalOpen(true);
+            if (!submitting && !isOrderTypeModalOpen && !isPhoneModalOpen && !combosBlocked) {
+              setPendingOrderType(null);
+              setIsOrderTypeModalOpen(true);
             }
           }}
           className="w-full h-[56px] rounded-[20px] bg-[#CE5535] text-[#FDFBEA] font-extrabold text-[16px] flex items-center justify-between px-5 shadow-[0_10px_24px_rgba(206,85,53,0.25)] hover:bg-[#A8401F] active:scale-[0.98] transition-all disabled:opacity-60 disabled:pointer-events-none"
@@ -866,6 +870,95 @@ export default function CartPage() {
                 );
               })}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* SCREEN 5a: Order Type Selection Sheet */}
+      {isOrderTypeModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#2B1A12]/60 backdrop-blur-xs p-0 animate-in fade-in duration-200">
+          <div className="bg-[#FFFEF7] w-full max-w-[430px] rounded-t-[32px] border-t border-[#EADFC7] p-6 pb-8 shadow-2xl relative animate-in slide-in-from-bottom duration-250 space-y-6">
+            {/* Sheet Handle */}
+            <div className="w-12 h-1.5 rounded-full bg-[#EADFC7] mx-auto mb-2" />
+
+            {/* Header: Heading + Close Button */}
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="font-display text-[22px] font-extrabold text-[#2B1A12] leading-tight">
+                How would you like your order?
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsOrderTypeModalOpen(false)}
+                className="w-9 h-9 rounded-full bg-[#F4E7CC] flex items-center justify-center text-[#2B1A12] hover:bg-[#EBD8B7] transition-colors shrink-0"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4 stroke-[2.5]" />
+              </button>
+            </div>
+
+            {/* Side-by-side image selector */}
+            <div
+              className="w-full flex items-center justify-center gap-2.5"
+              role="tablist"
+              aria-label="Order mode"
+            >
+              {/* Pickup Image Button */}
+              <button
+                type="button"
+                role="tab"
+                aria-label="Pickup"
+                aria-selected={pendingOrderType === 'pickup'}
+                onClick={() => setPendingOrderType('pickup')}
+                className={cn(
+                  'w-[45%] aspect-[5/4] rounded-[12px] overflow-hidden bg-transparent cursor-pointer transition-all duration-200 focus:outline-none',
+                  pendingOrderType === 'pickup'
+                    ? 'opacity-100 border-b-[3px] border-[#E65100] shadow-[0_4px_12px_rgba(0,0,0,0.16)]'
+                    : 'opacity-50 border-b-[3px] border-transparent'
+                )}
+              >
+                <img
+                  src="/images/pickup-selector.png"
+                  alt="Pickup"
+                  className="w-full h-full object-contain bg-transparent block"
+                />
+              </button>
+
+              {/* Dine In Image Button */}
+              <button
+                type="button"
+                role="tab"
+                aria-label="Dine In"
+                aria-selected={pendingOrderType === 'dine_in'}
+                onClick={() => setPendingOrderType('dine_in')}
+                className={cn(
+                  'w-[45%] aspect-[5/4] rounded-[12px] overflow-hidden bg-transparent cursor-pointer transition-all duration-200 focus:outline-none',
+                  pendingOrderType === 'dine_in'
+                    ? 'opacity-100 border-b-[3px] border-[#E65100] shadow-[0_4px_12px_rgba(0,0,0,0.16)]'
+                    : 'opacity-50 border-b-[3px] border-transparent'
+                )}
+              >
+                <img
+                  src="/images/dinein-selector.png"
+                  alt="Dine In"
+                  className="w-full h-full object-contain bg-transparent block"
+                />
+              </button>
+            </div>
+
+            {/* Continue Button */}
+            <button
+              type="button"
+              disabled={!pendingOrderType}
+              onClick={() => {
+                if (!pendingOrderType) return;
+                setOrderType(pendingOrderType);
+                setIsOrderTypeModalOpen(false);
+                setIsPhoneModalOpen(true);
+              }}
+              className="w-full h-[56px] rounded-[20px] bg-[#CE5535] text-[#FDFBEA] font-extrabold text-[16px] flex items-center justify-center shadow-[0_10px_24px_rgba(206,85,53,0.25)] hover:bg-[#A8401F] active:scale-[0.98] transition-all disabled:bg-[#EADFC7] disabled:text-[#75604F]/60 disabled:shadow-none disabled:pointer-events-none"
+            >
+              Continue
+            </button>
           </div>
         </div>
       )}

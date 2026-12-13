@@ -23,290 +23,8 @@ import { useToast } from '@/components/ui/Toast';
 import { VegBadge } from '@/components/ui/VegBadge';
 import { SafeImage } from '@/components/ui/SafeImage';
 import { DEFAULT_MENU_IMAGE } from '@/lib/images';
-import { formatPrice, cn } from '@/lib/utils';
+import { formatPrice } from '@/lib/utils';
 import { useAppSettingsStore } from '@/lib/app-settings';
-
-function PickupIllustration({
-  width = 72,
-  height = 72,
-  className,
-}: {
-  width?: number;
-  height?: number;
-  className?: string;
-}) {
-  return (
-    <svg
-      viewBox="0 0 80 80"
-      width={width}
-      height={height}
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="pickupBagGrad" x1="20" y1="24" x2="60" y2="68" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#A0522D" />
-          <stop offset="100%" stopColor="#8B4513" />
-        </linearGradient>
-      </defs>
-
-      {/* Subtle drop shadow at base */}
-      <ellipse cx="40" cy="71" rx="22" ry="4" fill="rgba(0,0,0,0.12)" />
-
-      {/* Steam wisps rising with cubic bezier curves */}
-      <path
-        d="M32 20C30 15 36 11 33 6C31 3 34 1 32 0"
-        stroke="#D4C5B0"
-        strokeWidth="2"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.7"
-      />
-      <path
-        d="M41 22C43 17 38 13 41 8C43 5 40 2 42 0"
-        stroke="#D4C5B0"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.7"
-      />
-      <path
-        d="M49 21C47 16 53 12 50 7C48 4 51 2 49 1"
-        stroke="#D4C5B0"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.7"
-      />
-
-      {/* Back bag handle */}
-      <path
-        d="M34 24C34 18 37 13 41 13C45 13 48 18 48 24"
-        stroke="#6B3410"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.5"
-      />
-
-      {/* Front bag handle */}
-      <path
-        d="M31 24C31 16 35 11 39 11C43 11 47 16 47 24"
-        stroke="#6B3410"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        fill="none"
-      />
-
-      {/* Paper bag body: tapered rounded rectangle */}
-      <path
-        d="M20 24H60L57.5 64C57.5 66.5 55.5 68 53 68H27C24.5 68 22.5 66.5 22.5 64L20 24Z"
-        fill="url(#pickupBagGrad)"
-      />
-
-      {/* Side 3D facet fold */}
-      <path
-        d="M20 24L22.5 64C22.5 66.5 24.5 68 27 68H30L26 24H20Z"
-        fill="#6B3410"
-        opacity="0.35"
-      />
-
-      {/* Top collar / folded rim */}
-      <path
-        d="M18 23C18 21.5 19.5 20.5 21 20.5H59C60.5 20.5 62 21.5 62 23V27C62 27.8 61.2 28.5 60.5 28.5H19.5C18.8 28.5 18 27.8 18 27V23Z"
-        fill="#A0522D"
-      />
-      <path
-        d="M19 26.5H61"
-        stroke="#6B3410"
-        strokeWidth="1"
-        strokeDasharray="3 2"
-      />
-
-      {/* Bag texture lines across body */}
-      <path
-        d="M23 42L40 45L57 42"
-        stroke="#6B3410"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeOpacity="0.5"
-      />
-      <path
-        d="M24 57L40 60L56 57"
-        stroke="#6B3410"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeOpacity="0.5"
-      />
-
-      {/* Zechai-orange sticker/seal */}
-      <circle cx="40" cy="46" r="10" fill="#E85D2A" />
-      <circle
-        cx="40"
-        cy="46"
-        r="8.2"
-        stroke="#FFF8F0"
-        strokeWidth="1"
-        strokeOpacity="0.8"
-        strokeDasharray="2.5 1.5"
-        fill="none"
-      />
-      <path
-        d="M36.5 43H43.5L37 49H44"
-        stroke="#FFF8F0"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
-    </svg>
-  );
-}
-
-function DineInIllustration({
-  width = 72,
-  height = 72,
-  className,
-}: {
-  width?: number;
-  height?: number;
-  className?: string;
-}) {
-  return (
-    <svg
-      viewBox="0 0 80 80"
-      width={width}
-      height={height}
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="clocheGrad" x1="26" y1="20" x2="54" y2="48" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#D8D8D8" />
-          <stop offset="40%" stopColor="#C0C0C0" />
-          <stop offset="100%" stopColor="#A0A0A0" />
-        </linearGradient>
-      </defs>
-
-      {/* Subtle drop shadow at base */}
-      <ellipse cx="40" cy="71" rx="26" ry="4.5" fill="rgba(0,0,0,0.12)" />
-
-      {/* Steam wisps from under lifted dome with cubic bezier curves */}
-      <path
-        d="M33 34C31 28 37 23 34 16C32 12 36 8 33 4"
-        stroke="#D4C5B0"
-        strokeWidth="2"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.7"
-      />
-      <path
-        d="M43 36C45 29 40 24 43 17C45 13 41 9 44 5"
-        stroke="#D4C5B0"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.7"
-      />
-      <path
-        d="M52 38C50 31 55 26 53 19C51 15 54 11 52 7"
-        stroke="#D4C5B0"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.7"
-      />
-
-      {/* Sparkle/shine marks in orange */}
-      <path
-        d="M58 13L59 15.5L61.5 16.5L59 17.5L58 20L57 17.5L54.5 16.5L57 15.5Z"
-        fill="#E85D2A"
-        opacity="0.6"
-      />
-      <path
-        d="M22 19L22.8 21.2L25 22L22.8 22.8L22 25L21.2 22.8L19 22L21.2 21.2Z"
-        fill="#E85D2A"
-        opacity="0.6"
-      />
-      <path
-        d="M63 27L63.6 28.6L65.2 29.2L63.6 29.8L63 31.4L62.4 29.8L60.8 29.2L62.4 28.6Z"
-        fill="#E85D2A"
-        opacity="0.6"
-      />
-
-      {/* Fork on the left */}
-      <path
-        d="M12 44V64C12 65.5 13.5 66.5 15 66.5C16.5 66.5 18 65.5 18 64V44C18 41 20 38.5 20.5 35V27H19V33.5H16.5V27H15V33.5H13.5V27H12V33.5H9.5V27H8V35C8.5 38.5 10.5 41 12 44Z"
-        fill="#8B6914"
-      />
-
-      {/* Knife on the right */}
-      <path
-        d="M63 44V64C63 65.5 64.5 66.5 66 66.5C67.5 66.5 69 65.5 69 64V44C69 41 71.5 37 71.5 33C71.5 28 67 27 66 27V42H64.5C63.5 42 63 43 63 44Z"
-        fill="#8B6914"
-      />
-
-      {/* Outer plate */}
-      <ellipse
-        cx="40"
-        cy="63"
-        rx="26"
-        ry="7"
-        fill="#FFF5E6"
-        stroke="#C4A882"
-        strokeWidth="2"
-      />
-
-      {/* Second 3D inner ellipse */}
-      <ellipse
-        cx="40"
-        cy="62"
-        rx="21"
-        ry="5.2"
-        fill="#FFFFFF"
-        stroke="#C4A882"
-        strokeWidth="1.2"
-        strokeOpacity="0.7"
-      />
-      <ellipse
-        cx="40"
-        cy="61.5"
-        rx="16"
-        ry="3.5"
-        fill="#FFF5E6"
-        stroke="#D4C5B0"
-        strokeWidth="0.8"
-      />
-
-      {/* Tilted cloche dome suggesting being lifted */}
-      <g transform="rotate(-8 40 44)">
-        {/* Dome arc body */}
-        <path
-          d="M22 47C22 31 30 22 40 22C50 22 58 31 58 47H22Z"
-          fill="url(#clocheGrad)"
-          stroke="#8C8C8C"
-          strokeWidth="1.2"
-        />
-        {/* Specular highlight */}
-        <path
-          d="M28 44C28 33 33 26 40 25C35 27 31 33 31 44H28Z"
-          fill="#FFFFFF"
-          opacity="0.5"
-        />
-        {/* Cloche rim */}
-        <ellipse cx="40" cy="47" rx="18.5" ry="3" fill="#A0A0A0" stroke="#7A7A7A" strokeWidth="1" />
-        <ellipse cx="40" cy="46.5" rx="18" ry="2.6" fill="#C8C8C8" />
-        {/* Top knob handle */}
-        <ellipse cx="40" cy="20.5" rx="3.5" ry="3.5" fill="#696969" stroke="#4A4A4A" strokeWidth="1" />
-        <ellipse cx="39" cy="19.5" rx="1.2" ry="1" fill="#FFFFFF" opacity="0.6" />
-      </g>
-    </svg>
-  );
-}
 
 function MenuPageContent() {
   const router = useRouter();
@@ -318,8 +36,6 @@ function MenuPageContent() {
   const {
     outlet,
     setOutlet,
-    orderType,
-    setOrderType,
     cart,
     addItem,
     addCombo,
@@ -994,81 +710,6 @@ function MenuPageContent() {
     >
       {/* Sticky Header (white background in both themes) */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#EADFC7]/60">
-        {/* Order Mode Selector (Swiggy-style Food/Instamart top selector) */}
-        <div className="w-full px-4 pt-3 pb-2 sticky top-0 z-30 bg-[#FFF8F0]">
-          <div className="w-full max-w-md mx-auto flex gap-3" role="tablist" aria-label="Order mode">
-            {/* Pickup Card */}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={orderType === 'pickup'}
-              onClick={() => setOrderType('pickup')}
-              className={cn(
-                orderType === 'pickup'
-                  ? 'flex-1 flex flex-col items-center py-4 px-3 rounded-2xl bg-white shadow-[0_2px_12px_rgba(0,0,0,0.1)] border border-orange-100 cursor-pointer transition-all duration-200'
-                  : 'flex-1 flex flex-col items-center py-4 px-3 rounded-2xl bg-transparent cursor-pointer transition-all duration-200'
-              )}
-            >
-              <PickupIllustration
-                width={72}
-                height={72}
-                className={cn(
-                  'w-[72px] h-[72px] transition-opacity duration-200',
-                  orderType === 'pickup' ? 'opacity-100' : 'opacity-50'
-                )}
-              />
-              <span
-                className={cn(
-                  'text-[15px] mt-1 transition-colors duration-200',
-                  orderType === 'pickup' ? 'font-semibold text-gray-900' : 'font-normal text-gray-400'
-                )}
-              >
-                Pickup
-              </span>
-              {orderType === 'pickup' ? (
-                <div className="w-10 h-[3px] rounded-full bg-[#E85D2A] mt-2" />
-              ) : (
-                <div className="w-10 h-[3px] mt-2 opacity-0" />
-              )}
-            </button>
-
-            {/* Dine In Card */}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={orderType === 'dine_in'}
-              onClick={() => setOrderType('dine_in')}
-              className={cn(
-                orderType === 'dine_in'
-                  ? 'flex-1 flex flex-col items-center py-4 px-3 rounded-2xl bg-white shadow-[0_2px_12px_rgba(0,0,0,0.1)] border border-orange-100 cursor-pointer transition-all duration-200'
-                  : 'flex-1 flex flex-col items-center py-4 px-3 rounded-2xl bg-transparent cursor-pointer transition-all duration-200'
-              )}
-            >
-              <DineInIllustration
-                width={72}
-                height={72}
-                className={cn(
-                  'w-[72px] h-[72px] transition-opacity duration-200',
-                  orderType === 'dine_in' ? 'opacity-100' : 'opacity-50'
-                )}
-              />
-              <span
-                className={cn(
-                  'text-[15px] mt-1 transition-colors duration-200',
-                  orderType === 'dine_in' ? 'font-semibold text-gray-900' : 'font-normal text-gray-400'
-                )}
-              >
-                Dine In
-              </span>
-              {orderType === 'dine_in' ? (
-                <div className="w-10 h-[3px] rounded-full bg-[#E85D2A] mt-2" />
-              ) : (
-                <div className="w-10 h-[3px] mt-2 opacity-0" />
-              )}
-            </button>
-          </div>
-        </div>
-
         {/* Outlet Switcher, Search Bar, and Category Chips */}
         <div className="px-4 pt-2.5 pb-2">
           <div className="flex items-center justify-between relative" ref={dropdownRef}>
@@ -1081,7 +722,7 @@ function MenuPageContent() {
               <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
             </Link>
 
-            {/* Center: PICKUP FROM / DINE IN AT outlet switcher */}
+            {/* Center: PICKUP FROM outlet switcher */}
             <button
               type="button"
               onClick={handleToggleOutletDropdown}
@@ -1090,7 +731,7 @@ function MenuPageContent() {
               aria-label="Switch outlet"
             >
               <span className="text-[11px] font-semibold tracking-wider uppercase text-[#E85D2A]">
-                {orderType === 'dine_in' ? 'DINE IN AT' : 'PICKUP FROM'}
+                PICKUP FROM
               </span>
               <div className="flex items-center gap-1 text-[15px] font-semibold text-gray-900 group-hover:text-[#E85D2A] transition-colors leading-tight">
                 <span className="truncate">
@@ -1104,11 +745,6 @@ function MenuPageContent() {
                   />
                 )}
               </div>
-              {orderType === 'dine_in' && (
-                <span className="text-[11px] text-gray-400 font-normal tracking-tight mt-0.5 block leading-tight">
-                  Tables available on a first-come basis
-                </span>
-              )}
             </button>
 
             {/* Right Logo (64px) */}
