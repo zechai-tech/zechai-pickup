@@ -5,6 +5,7 @@ import { useAdminStore } from '@/stores/admin-store';
 import { RoleGuard } from '@/components/admin/RoleGuard';
 import { Order, OrderStatus, Outlet } from '@/types/supabase';
 import { OrderCard } from '@/components/admin/OrderCard';
+import { OrderAlarmOverlay } from '@/components/admin/OrderAlarmOverlay';
 import { CancelOrderModal } from '@/components/admin/CancelOrderModal';
 import { OrderAlertsBanner } from '@/components/admin/OrderAlertsBanner';
 import { supabase } from '@/lib/supabase';
@@ -906,6 +907,13 @@ export default function AdminOrdersPage() {
           isOpen={!!cancellingOrder}
           onClose={() => setCancellingOrder(null)}
           onConfirmCancel={handleConfirmCancel}
+        />
+
+        {/* Uber-style Full-Screen Order Alarm Overlay */}
+        <OrderAlarmOverlay
+          orders={orders}
+          onAcceptOrder={(orderId) => handleUpdateStatus(orderId, 'preparing')}
+          soundEnabled={soundEnabled}
         />
       </div>
     </RoleGuard>
