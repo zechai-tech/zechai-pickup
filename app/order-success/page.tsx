@@ -195,6 +195,41 @@ function OrderSuccessContent() {
     };
   }, [verifyOrder]);
 
+  useEffect(() => {
+    if (orderData?.id || orderData?.pickup_code) {
+      setClarityOrder(orderData?.id, orderData?.pickup_code);
+    }
+  }, [orderData?.id, orderData?.pickup_code]);
+
+  const pricing = useMemo(() => {
+    if (!orderData) return null;
+    const computed = computeOrderTotal(orderData.items || []);
+    const storedTotal = Number(orderData.total || 0);
+
+    const packagingFee =
+      orderData.packaging_fee != null
+        ? Number(orderData.packaging_fee)
+        : storedTotal > computed.itemsTotal
+        ? storedTotal - computed.itemsTotal
+        : computed.packagingFee;
+
+    const itemsTotal =
+      orderData.subtotal != null ? Number(orderData.subtotal) : computed.itemsTotal;
+
+    const comboSavings =
+      orderData.combo_savings != null ? Number(orderData.combo_savings) : computed.comboSavings;
+
+    const originalItemTotal = itemsTotal + comboSavings;
+
+    return {
+      originalItemTotal,
+      itemsTotal,
+      comboSavings,
+      packagingFee,
+      toPay: storedTotal || (itemsTotal + packagingFee),
+    };
+  }, [orderData]);
+
   if (verifyStatus === 'checking') {
     return (
       <div className="min-h-[100dvh] bg-[#FDFBEA] flex flex-col items-center justify-center p-6 text-center page-transition">
@@ -284,41 +319,6 @@ function OrderSuccessContent() {
   const readyByTime = baseTimestamp
     ? formatTimeIST(new Date(new Date(baseTimestamp).getTime() + 15 * 60 * 1000))
     : formatTimeIST(new Date(Date.now() + 15 * 60 * 1000));
-
-  useEffect(() => {
-    if (orderData?.id || orderData?.pickup_code) {
-      setClarityOrder(orderData?.id, orderData?.pickup_code);
-    }
-  }, [orderData?.id, orderData?.pickup_code]);
-
-  const pricing = useMemo(() => {
-    if (!orderData) return null;
-    const computed = computeOrderTotal(orderData.items || []);
-    const storedTotal = Number(orderData.total || 0);
-
-    const packagingFee =
-      orderData.packaging_fee != null
-        ? Number(orderData.packaging_fee)
-        : storedTotal > computed.itemsTotal
-        ? storedTotal - computed.itemsTotal
-        : computed.packagingFee;
-
-    const itemsTotal =
-      orderData.subtotal != null ? Number(orderData.subtotal) : computed.itemsTotal;
-
-    const comboSavings =
-      orderData.combo_savings != null ? Number(orderData.combo_savings) : computed.comboSavings;
-
-    const originalItemTotal = itemsTotal + comboSavings;
-
-    return {
-      originalItemTotal,
-      itemsTotal,
-      comboSavings,
-      packagingFee,
-      toPay: storedTotal || (itemsTotal + packagingFee),
-    };
-  }, [orderData]);
 
   const handleDownloadReceipt = () => {
     if (!orderData || typeof window === 'undefined') return;
